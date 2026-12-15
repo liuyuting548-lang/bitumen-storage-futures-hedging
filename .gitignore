@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+数据/*.csv
+数据/*.xlsx
+数据/*.png
+数据/生意社分月/
