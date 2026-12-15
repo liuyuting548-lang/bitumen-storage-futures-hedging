@@ -63,8 +63,6 @@ print(f"  模型从仓储成本 {switch} 元/吨起开始减少冬储")
 
 x = f6["仓储成本"]
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2))
-fig.suptitle(f"Above about {switch - 10} CNY/t of holding cost, the model stores less and hedges more than the simple rule",
-             x=0.01, ha="left", fontsize=11, fontweight="bold")
 # 左图：决策
 a1.plot(x, f6["model_冬储"], color=C_MODEL, lw=2, label="Model: storage")
 a1.plot(x, f6["model_期货吨"], color=C_MODEL, lw=2, ls=(0, (4, 2)), label="Model: futures")
@@ -94,7 +92,7 @@ a2.set_xlabel("Holding cost of winter storage (CNY/t)")
 a2.set_ylabel("Rule minus model (CNY/t)")
 a2.set_title("(b) Extra cost of following the rule instead of the model", loc="left", fontsize=9.5)
 style(a2)
-fig.tight_layout(rect=(0, 0, 1, 0.97))
+fig.tight_layout()
 fig.savefig(os.path.join(m.DATA, "Figure2_holding_cost.png"), dpi=300)
 plt.close(fig)
 
@@ -119,15 +117,9 @@ ax.set_xticks(xx)
 ax.set_xticklabels([f"Dec {str(d)[:4]}" for d in years])
 ax.set_xlim(-0.6, len(years) - 0.4)
 ax.set_ylabel("Cost overrun vs. decision-date budget (CNY/t)")
-late = wide[wide.index >= 20170101][[k for k, _, _ in order]].max()
-fig.suptitle("From 2017, joint storage-and-futures policies avoid the large winter overruns of single-tool hedges",
-             x=0.01, ha="left", fontsize=11, fontweight="bold")
-fig.text(0.01, 0.905, f"Out of sample, 11 winter decisions. Worst winter from Dec 2017: model {late['model']:.0f}, "
-         f"rule {late['storage_mv']:.0f}, minimum-variance hedge {late['mv']:.0f}, storage only {late['storage']:.0f}, "
-         f"no hedge {late['nohedge']:.0f} CNY/t", fontsize=9, color=INK2)
 ax.legend(frameon=False, ncol=5, fontsize=8.5, loc="lower left", bbox_to_anchor=(0, 1.0))
 style(ax)
-fig.tight_layout(rect=(0, 0, 1, 0.93))
+fig.tight_layout()
 fig.savefig(os.path.join(m.DATA, "Figure7_out_of_sample.png"), dpi=300)
 plt.close(fig)
 print("\n全部完成！已保存：数据/Figure2_holding_cost.png、数据/Figure7_out_of_sample.png、数据/Figure2_数据.xlsx")
