@@ -1,4 +1,5 @@
 # Joint procurement and futures hedging for bitumen
+[![DOI](https://zenodo.org/badge/github/1498400567.svg)](https://doi.org/10.5281/zenodo.25257062)
 
 Replication code for the paper:
 
