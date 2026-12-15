@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Replication code for: Joint Procurement and Futures Hedging for Bitumen under Price and Demand Uncertainty"
+authors:
+  - family-names: Liu
+    given-names: Yuting
+    affiliation: "University of Glasgow"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-15"
