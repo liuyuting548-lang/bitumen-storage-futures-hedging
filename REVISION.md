@@ -20,3 +20,28 @@ Run the revised scripts from the same folder as `model_core.py` and the original
 Suggested order: `step15`, `step6b`, `step7b`, `step8b`, `step9b`, `step10b`, `step11b`, `step12b`, `step13b`, `step16`.
 
 The bootstrap p-values in Section 6.2 come from running `step13b_capital_enum_figure.py` with its default settings (all three reserve ratios in one run). Running a single ratio gives slightly different p-values because the random draws follow a different order.
+
+# Revision, stages 2–4 (Draft v0.3, December 2026)
+
+These scripts implement the second round of revisions, following Prof. Ewald's reply of 24 December 2026: the loss is the budget overrun C − P₀D, storage and futures margin share one cash budget, the rolled futures position is rebuilt from contract-level SHFE data, and the critical holding cost result is added. Earlier scripts are kept unchanged.
+
+Run from the same folder as `model_core.py`. Downloading contract data (step17–18) needs access to the SHFE data service through AKShare; from outside mainland China this may require a VPN. Running from the Terminal (`python3 stepXX.py`) is more reliable than IDLE.
+
+| Script | What it does | Paper | Approx. time |
+|---|---|---|---|
+| `step17_test_contract_data.py` | Tests that AKShare returns SHFE bitumen contract-level daily data for a few dates | — | seconds |
+| `step18_download_contract_data.py` | Downloads settlement price, volume and open interest of every bitumen contract on every spot trading day (resumable) | Section 4.2 | ~1–2 h |
+| `step19_rebuild_rolled_futures.py` | Rebuilds the rolled futures position: lagged maximum open interest, forward-only rolls, forced roll before the delivery month; compares it with the published dominant-contract series | Section 4.2, Appendix B | seconds |
+| `step20_basis_risk_backtest.py` | Direct test of the scenarios' forecast of basis risk (exceedances, one-sided bootstrap, Kupiec, non-overlapping dates) | Section 5.7, Figure 5 | ~1 min |
+| `step21_weekly_hedge_leadlag.py` | Stale spot quotes, lead–lag between spot and futures, hedge ratios by frequency, Dimson regression | Section 4.1 | seconds |
+| `step22_backtest_redesign.py` | Main backtest under the new loss: common budget θ = 0.29–1.18 and separate accounts; pooled CVaR over dates × demand draws; paired block bootstrap | Sections 5.3–5.6, Tables 4–5 | a few min |
+| `step23_rho_and_demeaning.py` | Demand correlated with prices under the new loss; multiplicative vs additive demeaning | Section 5.8, Table 7 | 3–5 min |
+| `step24_critical_holding_cost.py` | Critical holding cost: theory vs numerical threshold, adding frictions one at a time; comparative statics | Sections 3.5, 5.2, Table 3, Figure 2 | a few min |
+| `step24b_storage_paths.py` | Optimal storage as a function of the holding cost by cash budget (writes `数据/冬储路径.csv`) | Section 5.2, Figure 3 | ~10 s |
+| `step25_robustness_new.py` | One-at-a-time robustness (α, λ, H, κ, h, 5-year window) | Section 5.8, Table 6 | 10–20 min |
+| `step10c_margin_call_new.py` | Margin-call stress test on the reconstructed series, with the step22 positions (needs the step22 `.npz` files) | Section 5.8 | ~10 s |
+| `step26_figures_v03.py` | Figures 2–5 of Draft v0.3 | Figures 2–5 | seconds |
+
+Suggested order: `step17`, `step18`, `step19`, `step20`, `step21`, `step22`, `step23`, `step24`, `step24b`, `step25`, `step10c`, `step26`.
+
+The SHFE contract data and the 100ppi spot data are not redistributed; the scripts above download them.
