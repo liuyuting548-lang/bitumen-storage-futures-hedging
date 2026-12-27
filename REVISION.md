@@ -37,11 +37,12 @@ Run from the same folder as `model_core.py`. Downloading contract data (step17�
 | `step22_backtest_redesign.py` | Main backtest under the new loss: common budget θ = 0.29–1.18 and separate accounts; pooled CVaR over dates × demand draws; paired block bootstrap | Sections 5.3–5.6, Tables 4–5 | a few min |
 | `step23_rho_and_demeaning.py` | Demand correlated with prices under the new loss; multiplicative vs additive demeaning | Section 5.8, Table 7 | 3–5 min |
 | `step24_critical_holding_cost.py` | Critical holding cost: theory vs numerical threshold, adding frictions one at a time; comparative statics | Sections 3.5, 5.2, Table 3, Figure 2 | a few min |
-| `step24b_storage_paths.py` | Optimal storage as a function of the holding cost by cash budget (writes `数据/冬储路径.csv`) | Section 5.2, Figure 3 | ~10 s |
+| `step24b_storage_paths.py` | Optimal storage as a function of the holding cost by cash budget (single demand simulation; superseded by step24c) | Section 5.2, Figure 3 | ~10 s |
+| `step24c_threshold_multidraw.py` | Thresholds with uncertain demand, storage at h = 0 by budget and storage paths, with five demand draws per price scenario and five independent demand simulations (mean and range); writes `数据/临界持有成本_多抽样.xlsx` and `数据/冬储路径.csv` | Section 5.2, Table 3, Figures 2b and 3 | 15–25 min on 8 cores, ~1 h on 2 |
 | `step25_robustness_new.py` | One-at-a-time robustness (α, λ, H, κ, h, 5-year window) | Section 5.8, Table 6 | 10–20 min |
 | `step10c_margin_call_new.py` | Margin-call stress test on the reconstructed series, with the step22 positions (needs the step22 `.npz` files) | Section 5.8 | ~10 s |
 | `step26_figures_v03.py` | Figures 2–5 of Draft v0.3 | Figures 2–5 | seconds |
 
-Suggested order: `step17`, `step18`, `step19`, `step20`, `step21`, `step22`, `step23`, `step24`, `step24b`, `step25`, `step10c`, `step26`.
+Suggested order: `step17`, `step18`, `step19`, `step20`, `step21`, `step22`, `step23`, `step24`, `step24c`, `step25`, `step10c`, `step26`.
 
 The SHFE contract data and the 100ppi spot data are not redistributed; the scripts above download them.

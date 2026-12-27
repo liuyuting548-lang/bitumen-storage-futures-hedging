@@ -3,7 +3,7 @@
 step26_figures_v03.py —— Draft v0.3 的新图（Figure 2–5）
 
 需要先运行过：step20（基差风险_直接检验.xlsx）、step22（回测重构_结果.xlsx）、
-step24（临界持有成本.xlsx）和 step24b（冬储路径.csv）。
+step24（临界持有成本.xlsx）、step24c（临界持有成本_多抽样.xlsx、冬储路径.csv）。
 输出：数据/Figure2_threshold_v03.png … Figure5_basis_test_v03.png
 运行时间：几秒。
 """
@@ -52,9 +52,17 @@ a.set_ylim(0, 850)
 a.legend(loc="upper left")
 
 a = ax[1]
+# 需求不确定时的门槛：step24c 多抽样、多种子的均值和范围；κ = 0 时需求固定，用 step24 的结果
+mk = pd.read_excel(os.path.join(DATA, "临界持有成本_多抽样.xlsx"), "比较静态")
+mk = mk[mk["维度"] == "需求不确定 κ"].sort_values("取值")
+k0 = ka[ka["取值"] == 0.0].iloc[0]
+xs = [0.0] + mk["取值"].tolist()
+ys = [k0["数值h星"]] + mk["h星_均值"].tolist()
+lo = [0] + (mk["h星_均值"] - mk["h星_最小"]).tolist()
+hi = [0] + (mk["h星_最大"] - mk["h星_均值"]).tolist()
 a.plot(ka["取值"], ka["理论h_crit"], color=C[0], label="Proposition 1 (known demand)")
-a.plot(ka["取值"], ka["数值h星"], "o-", color=C[1], ms=7,
-       markeredgecolor="white", markeredgewidth=1.5, label="Full model")
+a.errorbar(xs, ys, yerr=[lo, hi], fmt="o-", color=C[1], ms=7, capsize=3,
+           markeredgecolor="white", markeredgewidth=1.5, label="Full model (mean, range)")
 a.axhline(100, color=INK2, lw=1, ls="--")
 a.text(0.0, 108, "base holding cost", ha="left", va="bottom", color=INK2, fontsize=8.5)
 a.set_xlabel("Demand dispersion $\\kappa$")
@@ -65,7 +73,7 @@ fig.tight_layout()
 save(fig, "Figure2_threshold_v03.png")
 
 # ---------- Figure 3：冬储量随持有成本的变化 ----------
-# 数据来自 step24b（冬储路径.csv）
+# 数据来自 step24c（冬储路径.csv，5 次需求模拟的均值）
 sp = pd.read_csv(os.path.join(DATA, "冬储路径.csv"), encoding="utf-8-sig")
 labels = {"共同预算 θ=0.59": "Common budget, $\\theta$ = 0.59", "共同预算 θ=0.88": "Common budget, $\\theta$ = 0.88",
           "共同预算 θ=1.18": "Common budget, $\\theta$ = 1.18", "分账户": "Separate accounts"}
