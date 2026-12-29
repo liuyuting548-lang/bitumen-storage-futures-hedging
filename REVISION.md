@@ -40,9 +40,10 @@ Run from the same folder as `model_core.py`. Downloading contract data (step17�
 | `step24b_storage_paths.py` | Optimal storage as a function of the holding cost by cash budget (single demand simulation; superseded by step24c) | Section 5.2, Figure 3 | ~10 s |
 | `step24c_threshold_multidraw.py` | Thresholds with uncertain demand, storage at h = 0 by budget and storage paths, with five demand draws per price scenario and five independent demand simulations (mean and range); writes `数据/临界持有成本_多抽样.xlsx` and `数据/冬储路径.csv` | Section 5.2, Table 3, Figures 2b and 3 | 15–25 min on 8 cores, ~1 h on 2 |
 | `step25_robustness_new.py` | One-at-a-time robustness (α, λ, H, κ, h, 5-year window) | Section 5.8, Table 6 | 10–20 min |
+| `step27_bootstrap_full.py` | Full out-of-sample test report: full sample and from 2017, block lengths 6 and 12, CVaR and J; p-values as (k+1)/(B+1) | Appendix C, Table 5 | ~2–5 min |
 | `step10c_margin_call_new.py` | Margin-call stress test on the reconstructed series, with the step22 positions (needs the step22 `.npz` files) | Section 5.8 | ~10 s |
 | `step26_figures_v03.py` | Figures 2–5 of Draft v0.3 | Figures 2–5 | seconds |
 
-Suggested order: `step17`, `step18`, `step19`, `step20`, `step21`, `step22`, `step23`, `step24`, `step24c`, `step25`, `step10c`, `step26`.
+Suggested order: `step17`, `step18`, `step19`, `step20`, `step21`, `step22`, `step23`, `step24`, `step24c`, `step25`, `step27`, `step10c`, `step26`.
 
 The SHFE contract data and the 100ppi spot data are not redistributed; the scripts above download them.
