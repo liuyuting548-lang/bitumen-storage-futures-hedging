@@ -41,9 +41,50 @@ Run from the same folder as `model_core.py`. Downloading contract data (step17�
 | `step24c_threshold_multidraw.py` | Thresholds with uncertain demand, storage at h = 0 by budget and storage paths, with five demand draws per price scenario and five independent demand simulations (mean and range); writes `数据/临界持有成本_多抽样.xlsx` and `数据/冬储路径.csv` | Section 5.2, Table 3, Figures 2b and 3 | 15–25 min on 8 cores, ~1 h on 2 |
 | `step25_robustness_new.py` | One-at-a-time robustness (α, λ, H, κ, h, 5-year window) | Section 5.8, Table 6 | 10–20 min |
 | `step27_bootstrap_full.py` | Full out-of-sample test report: full sample and from 2017, block lengths 6 and 12, CVaR and J; p-values as (k+1)/(B+1) | Appendix C, Table 5 | ~2–5 min |
+| `step28_cvar_futures_only.py` | Futures-only hedge optimised with the same mean-CVaR objective (storage fixed at zero) and hindsight-best constant hedge ratios; isolates the value of storage from the choice of objective | Section 5.6 | ~2–5 min |
 | `step10c_margin_call_new.py` | Margin-call stress test on the reconstructed series, with the step22 positions (needs the step22 `.npz` files) | Section 5.8 | ~10 s |
 | `step26_figures_v03.py` | Figures 2–5 of Draft v0.3 | Figures 2–5 | seconds |
 
-Suggested order: `step17`, `step18`, `step19`, `step20`, `step21`, `step22`, `step23`, `step24`, `step24c`, `step25`, `step27`, `step10c`, `step26`.
+Suggested order: `step17`, `step18`, `step19`, `step20`, `step21`, `step22`, `step23`, `step24`, `step24c`, `step25`, `step27`, `step28`, `step10c`, `step26`.
 
 The SHFE contract data and the 100ppi spot data are not redistributed; the scripts above download them.
+
+# Revision, stage 5 (Draft v0.4, December 2026)
+
+Draft v0.4 answers fifteen queries raised in a close reading of Draft v0.3. Four changes affect earlier results:
+
+1. **Bootstrap p-values.** All one-sided p-values now centre the bootstrap differences at the observed difference (Hall and Wilson, 1991), and all intervals are basic bootstrap intervals, so p-values and intervals always agree. Earlier versions centred at the bootstrap mean, which overstated some significance levels. Affected: `step22`, `step23`, `step25`, `step27`, `step28` (one line each, marked "Hall–Wilson"). Main consequence: with θ = 0.59 the model's gain over the 1:1 hedge is no longer significant (J: p = 0.217 from 2017), and with θ = 0.88 the full-coverage rule is significantly better than the model (p = 0.024).
+2. **Full-coverage rule.** The paper now describes the rule as the code implements it: maximise coverage, then storage; no scenarios are used.
+3. **"About a third from cash"** is replaced by a Shapley decomposition and a same-cash comparison.
+4. **New analytical result** (Proposition 2: interior storage and a coverage gap when cash binds), with proof in Appendix A.
+
+| Script | What it does | Paper | Approx. time |
+|---|---|---|---|
+| `bt_core.py` | General backtest engine with switches for every v0.4 check (reserve, financing, roll fees, slippage, demand distribution, demand–price correlation, scenario demand draws, coverage floor, forced liquidation, capacity, horizon) | — | — |
+| `step29_v04_runs.py` | Runs the 115 backtests used in v0.4 in parallel and caches them in `数据/v04_cache/`; also builds the one-day-lag roll series `数据/滚动期货_换月滞后一天.csv` | Sections 5–6, Appendix D | 20–40 min on 8 cores |
+| `step30_v04_analysis.py` | Reads the cache and writes `数据/v04_检验结果.xlsx` (38 sheets: tests, equivalence, Shapley, liquidation, reserve, lag, slippage, fees, liquidity, winter, loss definition, financing, salvage, capacity, horizon, mechanism, seeds, demand distribution, break-even) | Tables 4–8, Section 6, Appendix D | ~10 min |
+| `step31_v04_risk_checks.py` | Basis-risk test with short training windows, Acerbi–Székely Z2, VaR coverage of the full loss, power simulation, hedge ratios by period, exit threshold h_zero; writes `数据/v04_风险检验.xlsx` | Sections 3.6, 4.1, 5.9, Table 4 | ~5 min |
+| `step32_v04_tables.py` | Builds Tables D.1–D.2 directly from `v04_检验结果.xlsx` (no hand copying) | Appendix D | seconds |
+| `step24c_threshold_multidraw.py` | Updated: optional coverage floor and reserve setting | Section 5.2 | as before |
+
+Suggested order after the stage 2–4 scripts: `step22` (needed for the `.npz` files), `step27`, `step28`, `step23`, `step25`, `step29`, `step30`, `step31`, `step32`.
+
+| `step33_v04_followup.py` | Follow-up checks (reads the step29 cache only): drift vs estimation error in the model–rule gap; bootstrap interval of the out-of-sample break-even holding cost; Shapley shares for different starting budgets; gains by season of decision; Proposition 2 regimes on the base date (closed form vs numerical); writes `数据/v04_补充检验.xlsx` | Sections 3.6, 5.3, 5.5, 5.7, 6 | ~2 min |
+| `step34_prop2_check.py` | Independent check of Proposition 2: 10,000 random parameter sets, closed form vs direct numerical minimisation in every regime (including h ≥ h_crit); and the base-date full-coverage rule computed with the `enum_rule` function used in the backtest (4,380 t, 562 lots) | Section 3.6, Appendix A, Table 2 | ~1 min |
+| `step35_drift_models.py` | Re-runs the model with three drift assumptions in the scenarios (zero; historical mean; historical mean shrunk by half and by three quarters), using only data before each decision; compares with the full-coverage rule and the 1:1 hedge. Adds the switch `DRIFT_KEEP` to `bt_core.py` (default 0 = zero drift, results unchanged) | Section 5.7 | 5–15 min |
+| `step36_stability.py` | Stability checks: out-of-sample break-even holding cost across five demand seeds, two subperiods and the full sample (35 extra backtests); Shapley storage share for starting budgets of CNY 3, 5, 10, 15 and 20 million (2 extra backtests); TOST conclusions for margins of 10, 20, 25 and 50 CNY/t; writes `数据/v04_稳定性.xlsx` | Sections 5.3, 5.5, 5.7 | 5–15 min |
+| `step37_final_checks.py` | Pre-submission checks (round 8): (A) drops the six consecutive decisions with the largest influence, then each of 19 six-decision blocks in turn, and re-tests model − 1:1 in CVaR and J; (B) Acerbi–Székely Z2 on all decisions and on six non-overlapping subsamples; (C) forced liquidation with a flexible reserve (`LIQ="flex"` in `bt_core.py`: all unused budget can meet margin calls) against the ring-fenced reserve. Output: `数据/v04_投稿前检验.xlsx`. Runtime about 2–3 minutes after the liqflex backtests. |
+
+### Round 8 (30 Dec 2026): paper changes
+- Prop. 1 states indifference at h = h_crit; Prop. 2 text states the β = 0 case; constant c in Prop. 2 renamed ψ (c stays the futures fee).
+- Coverage gap split on the base date: 445 t = 259 t (MV) + 186 t (cash shortfall); the full-coverage rule hedges 275 t above MV.
+- Volume term: CVaR is not additive, so an independent volume term would still change the policy (normal example in Section 3.2); budget-loss results use positions optimised for the price overrun.
+- K defined as cash committed at the decision date; θ described as a label; fixed design parameters stated; rounding of K (29.97m written as 30m).
+- "At least as good" replaced by "no consistent, material advantage"; causal wording softened; break-even by period added to the threshold table, intro, discussion and conclusion.
+- Z2 conventions and non-overlapping subsamples (one of six rejects); flexible-reserve liquidation; event-exclusion robustness; purchase-premium limitation.
+- References sorted alphabetically; \paragraph double periods removed; appendix tables kept before the references; AI declaration rewritten to Elsevier's current wording; Zenodo DOI removed until the v0.4 release is archived.
+| `step38_base_date_table.py` | Table 3 (policies on the base date, 11 December 2026) as a standalone script: positions from `bt_core.policies`, in-sample mean, CVaR95 and J on that date's scenarios. Reproduces every entry of Table 3. Output: `数据/v04_表3_基准日.xlsx`. |
+
+### Documentation (30 Dec 2026)
+- README rewritten for Draft v0.4: run order for the scripts used in the paper, paper section and table for each, runtimes, random seeds, software environment, data files with SHA-256 checksums. Earlier-draft scripts listed separately.
+- CITATION.cff: title, affiliation (Glasgow International College) and version updated.
